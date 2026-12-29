@@ -677,23 +677,27 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.innerHTML = 'Sending...';
 
       try {
-        const response = await fetch(contactForm.action, {
+        // FormSubmit's AJAX endpoint answers with JSON: { success, message }
+        const endpoint = contactForm.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+        const response = await fetch(endpoint, {
           method: 'POST',
           body: new FormData(contactForm),
           headers: { 'Accept': 'application/json' }
         });
 
-        if (response.ok) {
+        const result = await response.json().catch(() => ({}));
+
+        if (response.ok && String(result.success) === 'true') {
           // Success
           contactForm.style.display = 'none';
           successBox.style.display = 'block';
         } else {
-          throw new Error('Submission failed');
+          throw new Error(result.message || `HTTP ${response.status}`);
         }
       } catch (err) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
-        alert("Sorry, an error occurred while sending. Please try again or email us directly at mogura312.au@gmail.com.");
+        alert("Sorry, an error occurred while sending. Please try again or email us directly at hello@mgcleanhandy.com.au.\n\n(" + err.message + ")");
       }
     });
   }
